@@ -1,23 +1,54 @@
-import logo from './logo.svg';
-import './App.css';
+/* global chrome */
+import React, { useState } from "react";
+import "./App.css";
 
 function App() {
+  const [url, setUrl] = useState("");
+  
+
+  const openWebsite = () => {
+    if (!url.trim()) {
+      alert("Please enter a valid URL");
+      return;
+    }
+
+    let finalUrl = url.trim();
+    if (!finalUrl.startsWith("http://") && !finalUrl.startsWith("https://")) {
+      finalUrl = "https://" + finalUrl;
+    }
+
+    // 🌟 CASE 1: Chrome Extension
+    if (chrome?.tabs?.create) {
+      chrome.storage.local.set({ openedByExtension: true });
+      chrome.tabs.create({ url: finalUrl });
+    } 
+    // 🌟 CASE 2: React Website using npm start
+    else {
+      localStorage.setItem("openedFromReactApp", "true");
+      window.open(finalUrl, "_blank");
+    }
+  };
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div className="popup-wrapper">
+      <div className="card">
+        <h1 className="card-title">URL Launcher</h1>
+        <p className="card-subtitle">Open any website instantly</p>
+
+        <div className="input-container">
+          <input
+            type="text"
+            className="input-box"
+            placeholder="Enter URL..."
+            value={url}
+            onChange={(e) => setUrl(e.target.value)}
+          />
+        </div>
+
+        <button className="card-btn" onClick={openWebsite}>
+          Open Website 🚀
+        </button>
+      </div>
     </div>
   );
 }
